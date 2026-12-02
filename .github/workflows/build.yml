@@ -21,11 +21,21 @@ concurrency:
   group: build
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      - name: Probe sources
+        run: |
+          for u in "https://neurips.cc/static/virtual/data/neurips-2026-orals-posters.json" \
+                   "https://neurips.cc/api/miniconf/events/139716?format=json" \
+                   "https://api2.openreview.net/notes?id=8o41Tc7xo4"; do
+            echo "$(curl -s -o /dev/null -m 60 -A 'Mozilla/5.0 NeurIPSVisualizator' -w '%{http_code} %{size_download}B %{time_total}s' "$u") $u"
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

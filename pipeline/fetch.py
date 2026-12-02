@@ -1,33 +1,55 @@
 """Fetch the official NeurIPS paper list (titles, authors, sessions) and abstracts.
 
-Source: neurips.cc virtual-site data, which tracks camera-ready titles.
-  list      https://neurips.cc/static/virtual/data/neurips-{year}-orals-posters.json
-  abstract  https://neurips.cc/api/miniconf/events/{id}?format=json
+Titles, authors and sessions come from the neurips.cc virtual-site data, which
+tracks camera-ready titles:
+  https://neurips.cc/static/virtual/data/neurips-{year}-orals-posters.json
 
-Abstracts are cached in data/papers.json and only re-fetched for new papers
-or papers whose title changed.
+Abstracts are filled from, in order:
+  1. the cache in data/papers.json (kept while the title is unchanged)
+  2. papercopilot/paperlists on GitHub (matched by OpenReview id)
+  3. the OpenReview API          https://api2.openreview.net/notes?id={forum}
+  4. the neurips.cc event API    https://neurips.cc/api/miniconf/events/{id}?format=json
+A source that keeps failing is switched off, and the whole step has a time
+budget; papers still missing an abstract are retried on the next run.
 
-usage: python pipeline/fetch.py [--year 2026] [--out data/papers.json] [--workers 8]
+usage: python pipeline/fetch.py [--year 2026] [--out data/papers.json] [--workers 8] [--budget 45]
 """
-import argparse, json, os, re, sys, time
+import argparse, json, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urlparse
 
 import requests
 
-UA = {"User-Agent": "NeurIPSVisualizator/1.0 (+https://github.com/Matt-V50/NeurIPSVisualizator)"}
+UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) NeurIPSVisualizator/1.0 (+https://github.com/Matt-V50/NeurIPSVisualizator)"}
+_fail, _dead, _lock = {}, set(), threading.Lock()
 
 
-def get(url, tries=5, timeout=60):
+def get(url, tries=3, timeout=30):
+    host = urlparse(url).netloc
+    if host in _dead:
+        return None
     for k in range(tries):
         try:
             r = requests.get(url, headers=UA, timeout=timeout)
             if r.status_code == 200:
+                with _lock:
+                    _fail[host] = 0
                 return r
             if r.status_code in (404, 410):
                 return None
+            if r.status_code == 429:
+                time.sleep(min(30, float(r.headers.get("Retry-After", 2 ** (k + 1)))))
+                continue
+            if r.status_code in (401, 403):
+                break
         except requests.RequestException:
             pass
         time.sleep(2 ** k)
+    with _lock:
+        _fail[host] = _fail.get(host, 0) + 1
+        if _fail[host] >= 25 and host not in _dead:
+            _dead.add(host)
+            print(f"  giving up on {host} after repeated failures", flush=True)
     return None
 
 
@@ -50,6 +72,7 @@ def main():
     ap.add_argument("--year", type=int, default=2026)
     ap.add_argument("--out", default="data/papers.json")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--budget", type=float, default=45, help="minutes for per-paper requests")
     a = ap.parse_args()
 
     url = f"https://neurips.cc/static/virtual/data/neurips-{a.year}-orals-posters.json"
@@ -58,7 +81,7 @@ def main():
         sys.exit(f"could not download {url}")
     events = r.json()
     events = events.get("results", events)
-    print(f"{len(events)} events in official list")
+    print(f"{len(events)} events in official list", flush=True)
 
     # one record per paper: poster events carry the paper; oral events only upgrade status
     papers, oral_forums = {}, set()
@@ -106,28 +129,55 @@ def main():
             p["abstract"] = o["abstract"]
         else:
             todo.append(p)
-    print(f"fetching {len(todo)} abstracts ({len(papers) - len(todo)} cached)")
+    print(f"{len(todo)} papers need an abstract ({len(papers) - len(todo)} cached)", flush=True)
 
-    def one(p):
-        r = get(f"https://neurips.cc/api/miniconf/events/{p['id']}?format=json")
-        if r is None:
-            return p, None
+    # 2. papercopilot
+    if todo:
+        r = get(f"https://raw.githubusercontent.com/papercopilot/paperlists/main/nips/nips{a.year}.json", timeout=120)
+        if r is not None:
+            pc = {x.get("id"): x.get("abstract", "") for x in r.json()}
+            for p in todo:
+                if pc.get(p["forum"]):
+                    p["abstract"] = pc[p["forum"]].strip()
+            todo = [p for p in todo if not p.get("abstract")]
+            print(f"after papercopilot: {len(todo)} missing", flush=True)
+
+    t_end = time.time() + a.budget * 60
+
+    def openreview(p):
+        if not p["forum"] or time.time() > t_end:
+            return None
+        r = get(f"https://api2.openreview.net/notes?id={p['forum']}")
         try:
-            return p, r.json()
-        except ValueError:
-            return p, None
+            n = r.json()["notes"][0]["content"]
+            return (n.get("abstract") or {}).get("value", "").strip()
+        except Exception:
+            return None
 
-    done = 0
-    with ThreadPoolExecutor(a.workers) as ex:
-        for fut in as_completed([ex.submit(one, p) for p in todo]):
-            p, j = fut.result()
-            if j:
-                p["abstract"] = (j.get("abstract") or "").strip()
-                if j.get("name"):
-                    p["title"] = j["name"].strip()
-            done += 1
-            if done % 500 == 0:
-                print(f"  {done}/{len(todo)}", flush=True)
+    def miniconf(p):
+        if time.time() > t_end:
+            return None
+        r = get(f"https://neurips.cc/api/miniconf/events/{p['id']}?format=json")
+        try:
+            return (r.json().get("abstract") or "").strip()
+        except Exception:
+            return None
+
+    for name, fn in (("OpenReview", openreview), ("neurips.cc", miniconf)):
+        if not todo:
+            break
+        done, t0 = 0, time.time()
+        with ThreadPoolExecutor(a.workers) as ex:
+            futs = {ex.submit(fn, p): p for p in todo}
+            for fut in as_completed(futs):
+                ab = fut.result()
+                if ab:
+                    futs[fut]["abstract"] = ab
+                done += 1
+                if done % 250 == 0:
+                    print(f"  {name}: {done}/{len(todo)} in {time.time() - t0:.0f}s", flush=True)
+        todo = [p for p in todo if not p.get("abstract")]
+        print(f"after {name}: {len(todo)} missing", flush=True)
 
     out = sorted(papers.values(), key=lambda p: p["id"])
     for p in out:

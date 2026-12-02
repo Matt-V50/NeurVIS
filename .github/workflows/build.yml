@@ -1,0 +1,73 @@
+name: Build data and deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      k:
+        description: Number of topic clusters
+        default: "40"
+  schedule:
+    - cron: "17 9 * * 1"   # weekly refresh (Mondays 09:17 UTC)
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "web/*.html", "web/*.js", "web/*.css", "requirements.txt", ".github/workflows/build.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/cache
+            ~/.cache/huggingface
+          key: emb-${{ github.run_id }}
+          restore-keys: emb-
+      - name: Fetch official list and abstracts
+        run: python pipeline/fetch.py --year 2026
+      - name: Embed
+        run: python pipeline/embed.py
+      - name: Build layouts
+        run: python pipeline/build.py --k ${{ inputs.k || '40' }}
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/papers.json web/data
+          if ! git diff --cached --quiet; then
+            git commit -m "data: rebuild $(date -u +%Y-%m-%d)"
+            git push
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true   # skipped harmlessly until GitHub Pages is enabled
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

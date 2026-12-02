@@ -1,0 +1,4 @@
+data/cache/
+data/embeddings.npy
+__pycache__/
+.DS_Store

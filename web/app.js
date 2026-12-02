@@ -19,7 +19,7 @@ const T = {
     backTopics: '← All topics', backSearch: '← Search results', backTopic: t => `← ${t}`,
     results: (q, n) => `“${q}” · ${n} papers`, resHint: 'Matches are outlined on the map.',
     similar: 'Most similar papers', page: 'NeurIPS page', or: 'OpenReview', pdf: 'PDF', code: 'Code',
-    loadingAbs: 'Loading abstract…', inTopic: n => `${n} papers in this topic`, more: 'Show more',
+    loadingAbs: 'Loading abstract…', noAbs: 'Abstract not available yet — open the NeurIPS page.', inTopic: n => `${n} papers in this topic`, more: 'Show more',
     authorsMore: n => ` and ${n - 12} more`, loading: (a, b) => `Loading ${a} / ${b} MB…`,
     built: (d, m) => `Built ${d} · embeddings: ${m} · data: neurips.cc`, none: 'No papers match these filters.',
     st: ['Poster', 'Spotlight', 'Oral'], fail: 'Could not load data: ',
@@ -35,7 +35,7 @@ const T = {
     backTopics: '← 全部主题', backSearch: '← 搜索结果', backTopic: t => `← ${t}`,
     results: (q, n) => `“${q}” · ${n} 篇`, resHint: '匹配的论文在地图上描边显示。',
     similar: '内容最相近的论文', page: 'NeurIPS 页面', or: 'OpenReview', pdf: 'PDF', code: '代码',
-    loadingAbs: '正在载入摘要…', inTopic: n => `本主题 ${n} 篇`, more: '显示更多',
+    loadingAbs: '正在载入摘要…', noAbs: '暂时没有摘要，请打开 NeurIPS 页面查看。', inTopic: n => `本主题 ${n} 篇`, more: '显示更多',
     authorsMore: n => ` 等 ${n} 人`, loading: (a, b) => `正在载入 ${a} / ${b} MB…`,
     built: (d, m) => `构建于 ${d} · 嵌入模型 ${m} · 数据来自 neurips.cc`, none: '没有符合筛选条件的论文。',
     st: ['Poster', 'Spotlight', 'Oral'], fail: '数据载入失败：',
@@ -287,7 +287,7 @@ function renderSide() {
     if (d && /^https?:/.test(d[6])) links.push(`<a href="${esc(d[6])}" target="_blank" rel="noopener">${l.pdf}</a>`);
     if (d && /^https?:/.test(d[5])) links.push(`<a href="${esc(d[5])}" target="_blank" rel="noopener">${l.code}</a>`);
     body += `<div class="links">${links.join('')}</div>`;
-    body += d ? `<p class="abs">${esc(d[2])}</p>` : `<p class="hint">${l.loadingAbs}</p>`;
+    body += !d ? `<p class="hint">${l.loadingAbs}</p>` : d[2] ? `<p class="abs">${esc(d[2])}</p>` : `<p class="hint">${l.noAbs}</p>`;
     const nb = []; for (let j = 0; j < 8; j++) nb.push(PTS.nb[i * 8 + j]);
     body += `<h3>${l.similar}</h3><ul class="rl">${nb.map(item).join('')}</ul>`;
     side.innerHTML = body;

@@ -9,6 +9,9 @@ Abstracts are filled from, in order:
   2. papercopilot/paperlists on GitHub (matched by OpenReview id)
   3. the OpenReview API          https://api2.openreview.net/notes?id={forum}
   4. the neurips.cc event API    https://neurips.cc/api/miniconf/events/{id}?format=json
+  5. OpenAlex, then Semantic Scholar, matched by exact (normalised) title
+Sources 3-4 refuse many cloud IPs (e.g. GitHub Actions); running this script
+from a normal connection fills everything from the official sources.
 A source that keeps failing is switched off, and the whole step has a time
 budget; papers still missing an abstract are retried on the next run.
 
@@ -17,6 +20,9 @@ usage: python pipeline/fetch.py [--year 2026] [--out data/papers.json] [--worker
 import argparse, json, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlparse
+
+from difflib import SequenceMatcher
+from urllib.parse import quote
 
 import requests
 
@@ -163,7 +169,40 @@ def main():
         except Exception:
             return None
 
-    for name, fn in (("OpenReview", openreview), ("neurips.cc", miniconf)):
+    norm = lambda t: re.sub(r"[^a-z0-9]+", "", (t or "").lower())
+    same = lambda a, b: norm(a) == norm(b) or SequenceMatcher(None, norm(a), norm(b)).ratio() >= 0.95
+
+    def openalex(p):
+        if time.time() > t_end:
+            return None
+        q = re.sub(r"[$\\{}^_:,]", " ", p["title"])
+        r = get(f"https://api.openalex.org/works?search={quote(q)}&per-page=5"
+                "&select=title,abstract_inverted_index&mailto=neurips-visualizator@users.noreply.github.com")
+        try:
+            for w in r.json()["results"]:
+                inv = w.get("abstract_inverted_index")
+                if inv and same(w.get("title"), p["title"]):
+                    pos = sorted((i, word) for word, ii in inv.items() for i in ii)
+                    return " ".join(word for _, word in pos).strip()
+        except Exception:
+            return None
+
+    s2_lock = threading.Lock()
+
+    def s2(p):
+        if time.time() > t_end:
+            return None
+        with s2_lock:  # unauthenticated limit: about 1 request per second
+            time.sleep(1.1)
+        r = get(f"https://api.semanticscholar.org/graph/v1/paper/search/match?query={quote(p['title'])}&fields=title,abstract")
+        try:
+            d = r.json()["data"][0]
+            if d.get("abstract") and same(d.get("title"), p["title"]):
+                return d["abstract"].strip()
+        except Exception:
+            return None
+
+    for name, fn in (("OpenReview", openreview), ("neurips.cc", miniconf), ("OpenAlex", openalex), ("Semantic Scholar", s2)):
         if not todo:
             break
         done, t0 = 0, time.time()

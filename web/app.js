@@ -5,6 +5,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pref = (k, d) => { try { return localStorage.getItem('nv-' + k) || d } catch (e) { return d } };
 const save = (k, v) => { try { localStorage.setItem('nv-' + k, v) } catch (e) { } };
+// light clean-up of inline TeX for display: $4{,}500$ → 4,500; leaves real formulas alone
+const tex = s => String(s ?? '').replace(/\$([^$]{1,60})\$/g, (m, x) => /\\(?!%|,|;|!)[a-zA-Z]{2,}/.test(x) ? m : x.replace(/\{,\}/g, ',').replace(/\\([%,;!])/g, (_, c) => c === '%' ? '%' : ' ').replace(/[{}]/g, ''));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const T = {
@@ -43,7 +45,7 @@ const T = {
 };
 const AREA_ZH = {
   'Applications': '应用', 'Deep Learning': '深度学习', 'General Machine Learning': '通用机器学习',
-  'Theory': '理论', 'Optimization': '优化', 'Probabilistic Methods': '概率方法',
+  'Theory': '理论', 'Computer Vision': '计算机视觉', 'Data-centric AI': '以数据为中心的 AI', 'Optimization': '优化', 'Probabilistic Methods': '概率方法',
   'Reinforcement Learning': '强化学习', 'Social Aspects': '社会影响', 'Neuroscience and Cognitive Science': '神经科学与认知',
   'Evaluation': '评测', 'Infrastructure': '基础设施', 'Data': '数据', 'Machine Learning for Sciences': '科学中的机器学习',
 };
@@ -266,7 +268,7 @@ const pickLabel = (x, y) => { for (const b of LBOX) if (x >= b[0] && x <= b[2] &
 const side = $('#side');
 const dot = k => `<span class="dot" style="background:${COL[k]}"></span>`;
 const stTag = s => s ? `<em class="s${s}">${s === 2 ? 'Oral' : 'Spotlight'}</em>` : '';
-const item = i => `<li tabindex="0" data-i="${i}">${dot(PTS.c[i])}<span>${esc(PTS.t[i])}${stTag(PTS.s[i])}</span></li>`;
+const item = i => `<li tabindex="0" data-i="${i}">${dot(PTS.c[i])}<span>${esc(tex(PTS.t[i]))}${stTag(PTS.s[i])}</span></li>`;
 const siteName = s => lang === 'zh' ? (SITE_ZH[s] || s) : s;
 
 function renderSide() {
@@ -274,7 +276,7 @@ function renderSide() {
   if (st.sel != null) {
     const i = st.sel, k = PTS.c[i], d = DET && DET[i];
     const back = st.hits ? l.backSearch : st.focus != null ? l.backTopic(CL[st.focus][lang]) : l.backTopics;
-    let body = `<button class="back" data-act="back">${esc(back)}</button><h2>${esc(PTS.t[i])}</h2>
+    let body = `<button class="back" data-act="back">${esc(back)}</button><h2>${esc(tex(PTS.t[i]))}</h2>
       <div class="badges">${PTS.s[i] ? `<span class="bd s${PTS.s[i]}">${l.st[PTS.s[i]]}</span>` : `<span class="bd">Poster</span>`}
       <span class="bd" data-c="${k}" style="cursor:pointer">${dot(k)}${esc(CL[k][lang])}</span>
       ${d && d[3] ? d[3].split(' / ').map(s => `<span class="bd">${esc(s)}</span>`).join('') : ''}</div>`;
@@ -287,7 +289,7 @@ function renderSide() {
     if (d && /^https?:/.test(d[6])) links.push(`<a href="${esc(d[6])}" target="_blank" rel="noopener">${l.pdf}</a>`);
     if (d && /^https?:/.test(d[5])) links.push(`<a href="${esc(d[5])}" target="_blank" rel="noopener">${l.code}</a>`);
     body += `<div class="links">${links.join('')}</div>`;
-    body += !d ? `<p class="hint">${l.loadingAbs}</p>` : d[2] ? `<p class="abs">${esc(d[2])}</p>` : `<p class="hint">${l.noAbs}</p>`;
+    body += !d ? `<p class="hint">${l.loadingAbs}</p>` : d[2] ? `<p class="abs">${esc(tex(d[2]))}</p>` : `<p class="hint">${l.noAbs}</p>`;
     const nb = []; for (let j = 0; j < 8; j++) nb.push(PTS.nb[i * 8 + j]);
     body += `<h3>${l.similar}</h3><ul class="rl">${nb.map(item).join('')}</ul>`;
     side.innerHTML = body;
@@ -477,7 +479,7 @@ function hoverAt(p) {
   cv.classList.toggle('pt', i >= 0 || k >= 0);
   if (i !== st.hover) { st.hover = i; req(); }
   if (i < 0) { hideTip(); return; }
-  tip.innerHTML = `${esc(PTS.t[i])}<small>${esc(CL[PTS.c[i]][lang])}${PTS.s[i] ? ' · ' + L().st[PTS.s[i]] : ''}</small>`;
+  tip.innerHTML = `${esc(tex(PTS.t[i]))}<small>${esc(CL[PTS.c[i]][lang])}${PTS.s[i] ? ' · ' + L().st[PTS.s[i]] : ''}</small>`;
   tip.hidden = false;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   let x = p[0] + 14, y = p[1] + 14;

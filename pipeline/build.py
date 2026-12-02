@@ -32,8 +32,8 @@ model models learning data training method's leading recent remains remain criti
 
 def scale2(P):
     P = P - np.median(P, 0)
-    r = np.percentile(np.abs(P), 99.7)
-    return np.clip(P / r, -1.2, 1.2)
+    r = np.percentile(np.abs(P), 99.0)
+    return np.clip(P / r, -1.25, 1.25)
 
 
 def to_int(a, s=1e4):

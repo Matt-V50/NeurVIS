@@ -1,1 +1,562 @@
-[]
+[
+ {
+  "keys": [
+   "image",
+   "visual",
+   "semantic",
+   "multimodal",
+   "vision-language",
+   "text",
+   "alignment",
+   "editing"
+  ],
+  "en": "Vision-language & image editing",
+  "zh": "视觉语言·图像编辑"
+ },
+ {
+  "keys": [
+   "reinforcement",
+   "policy",
+   "rl",
+   "policies",
+   "offline",
+   "mdps",
+   "reward",
+   "value"
+  ],
+  "en": "Reinforcement learning",
+  "zh": "强化学习"
+ },
+ {
+  "keys": [
+   "language",
+   "llms",
+   "knowledge",
+   "fine-tuning",
+   "unlearning",
+   "token",
+   "alignment",
+   "corpora"
+  ],
+  "en": "LLM knowledge & fine-tuning",
+  "zh": "LLM 知识·微调·遗忘"
+ },
+ {
+  "keys": [
+   "splatting",
+   "reconstruction",
+   "scene",
+   "multi-view",
+   "feed-forward",
+   "geometry",
+   "gaussian",
+   "rendering"
+  ],
+  "en": "3D reconstruction & Gaussian splatting",
+  "zh": "3D 重建·Gaussian Splatting"
+ },
+ {
+  "keys": [
+   "agents",
+   "agentic",
+   "software",
+   "execution",
+   "multi-agent",
+   "workflows",
+   "llm",
+   "coding"
+  ],
+  "en": "LLM agents & coding",
+  "zh": "LLM Agent·代码"
+ },
+ {
+  "keys": [
+   "reinforcement",
+   "rl",
+   "rewards",
+   "policy",
+   "grpo",
+   "verifiable",
+   "reasoning",
+   "rollout"
+  ],
+  "en": "RL for LLMs (GRPO, RLVR)",
+  "zh": "大模型强化学习 GRPO/RLVR"
+ },
+ {
+  "keys": [
+   "networks",
+   "neural",
+   "deep",
+   "gradient",
+   "relu",
+   "weight",
+   "layers",
+   "width"
+  ],
+  "en": "Deep network theory",
+  "zh": "深度网络理论"
+ },
+ {
+  "keys": [
+   "reasoning",
+   "visual",
+   "multimodal",
+   "vlms",
+   "mllms",
+   "vision-language",
+   "understanding",
+   "grounding"
+  ],
+  "en": "Multimodal reasoning (VLMs)",
+  "zh": "多模态推理 VLM"
+ },
+ {
+  "keys": [
+   "vla",
+   "vision-language-action",
+   "planning",
+   "robot",
+   "world",
+   "manipulation",
+   "driving",
+   "embodied"
+  ],
+  "en": "Embodied AI & VLA",
+  "zh": "具身智能·VLA"
+ },
+ {
+  "keys": [
+   "quantum",
+   "pde",
+   "neural",
+   "equations",
+   "operator",
+   "physics",
+   "dynamical",
+   "hamiltonian"
+  ],
+  "en": "Physics, PDEs & operators",
+  "zh": "物理·PDE·神经算子"
+ },
+ {
+  "keys": [
+   "regression",
+   "gaussian",
+   "bayesian",
+   "estimation",
+   "conformal",
+   "posterior",
+   "calibration",
+   "estimator"
+  ],
+  "en": "Bayesian & uncertainty",
+  "zh": "贝叶斯·不确定性"
+ },
+ {
+  "keys": [
+   "reasoning",
+   "cot",
+   "chain-of-thought",
+   "mathematical",
+   "answer",
+   "traces",
+   "lrms",
+   "language"
+  ],
+  "en": "Chain-of-thought reasoning",
+  "zh": "思维链推理"
+ },
+ {
+  "keys": [
+   "diffusion",
+   "denoising",
+   "sampling",
+   "image",
+   "generative",
+   "fid",
+   "generation",
+   "noise"
+  ],
+  "en": "Diffusion image generation",
+  "zh": "扩散图像生成"
+ },
+ {
+  "keys": [
+   "diffusion language",
+   "quantization",
+   "decoding",
+   "kv",
+   "dlms",
+   "cache",
+   "dllms",
+   "speculative"
+  ],
+  "en": "Efficient inference & diffusion LMs",
+  "zh": "高效推理·扩散语言模型"
+ },
+ {
+  "keys": [
+   "video",
+   "temporal",
+   "motion",
+   "generation",
+   "frames",
+   "visual",
+   "diffusion",
+   "streaming"
+  ],
+  "en": "Video generation & understanding",
+  "zh": "视频生成与理解"
+ },
+ {
+  "keys": [
+   "continual",
+   "forgetting",
+   "merging",
+   "sparse autoencoders",
+   "sae",
+   "class-incremental",
+   "concept",
+   "memorization"
+  ],
+  "en": "Continual learning & interpretability",
+  "zh": "持续学习·可解释性"
+ },
+ {
+  "keys": [
+   "protein",
+   "molecular",
+   "molecules",
+   "drug",
+   "chemical",
+   "structure prediction",
+   "discovery",
+   "biological"
+  ],
+  "en": "Molecules & proteins",
+  "zh": "分子与蛋白质"
+ },
+ {
+  "keys": [
+   "clustering",
+   "fairness",
+   "classification",
+   "label",
+   "tabular",
+   "machine",
+   "classifier",
+   "tree"
+  ],
+  "en": "Classical ML & fairness",
+  "zh": "经典机器学习·公平性"
+ },
+ {
+  "keys": [
+   "regret",
+   "bandits",
+   "algorithm",
+   "bounds",
+   "online",
+   "arm",
+   "games",
+   "learner"
+  ],
+  "en": "Bandits & online learning",
+  "zh": "Bandit·在线学习"
+ },
+ {
+  "keys": [
+   "lidar",
+   "detection",
+   "radar",
+   "sensing",
+   "imagery",
+   "satellite",
+   "spatial",
+   "images"
+  ],
+  "en": "Remote sensing & detection",
+  "zh": "遥感·检测"
+ },
+ {
+  "keys": [
+   "convergence",
+   "convex",
+   "gradient",
+   "stochastic",
+   "descent",
+   "optimization",
+   "sgd",
+   "bounds"
+  ],
+  "en": "Optimization theory",
+  "zh": "优化理论"
+ },
+ {
+  "keys": [
+   "forecasting",
+   "time series",
+   "time-series",
+   "weather",
+   "multivariate",
+   "series foundation",
+   "tsfms",
+   "forecasts"
+  ],
+  "en": "Time series & weather",
+  "zh": "时间序列·气象"
+ },
+ {
+  "keys": [
+   "graph",
+   "node",
+   "gnns",
+   "neural networks",
+   "topological",
+   "link prediction",
+   "structural",
+   "message passing"
+  ],
+  "en": "Graph learning",
+  "zh": "图学习"
+ },
+ {
+  "keys": [
+   "optimization",
+   "search",
+   "multi-objective",
+   "routing",
+   "solvers",
+   "selection",
+   "pareto",
+   "heuristic"
+  ],
+  "en": "Combinatorial optimization",
+  "zh": "组合优化·搜索"
+ },
+ {
+  "keys": [
+   "ai",
+   "agents",
+   "multi-agent",
+   "human",
+   "game",
+   "social",
+   "strategic",
+   "intelligence"
+  ],
+  "en": "Multi-agent & games",
+  "zh": "多智能体·博弈"
+ },
+ {
+  "keys": [
+   "llms",
+   "persona",
+   "language",
+   "human",
+   "user",
+   "behavioral",
+   "sycophancy",
+   "social"
+  ],
+  "en": "LLM behaviour & personas",
+  "zh": "大模型行为·人格"
+ },
+ {
+  "keys": [
+   "eeg",
+   "brain",
+   "spiking",
+   "neural",
+   "activity",
+   "neurons",
+   "fmri",
+   "snns"
+  ],
+  "en": "Neuroscience & spiking nets",
+  "zh": "神经科学·脉冲网络"
+ },
+ {
+  "keys": [
+   "privacy",
+   "attacks",
+   "watermarking",
+   "private",
+   "adversarial",
+   "backdoor",
+   "differentially",
+   "dp"
+  ],
+  "en": "Privacy & watermarking",
+  "zh": "隐私·水印·后门"
+ },
+ {
+  "keys": [
+   "retrieval",
+   "rag",
+   "recommendation",
+   "memory",
+   "user",
+   "evidence",
+   "queries",
+   "query"
+  ],
+  "en": "Retrieval, RAG & recommendation",
+  "zh": "检索增强·推荐"
+ },
+ {
+  "keys": [
+   "safety",
+   "attack",
+   "jailbreak",
+   "security",
+   "agents",
+   "harmful",
+   "defenses",
+   "benign"
+  ],
+  "en": "AI safety & jailbreaks",
+  "zh": "AI 安全·越狱"
+ },
+ {
+  "keys": [
+   "motion",
+   "manipulation",
+   "contact",
+   "egocentric",
+   "pose",
+   "robot",
+   "dexterous",
+   "object"
+  ],
+  "en": "Human motion & manipulation",
+  "zh": "人体运动·灵巧操作"
+ },
+ {
+  "keys": [
+   "hardware",
+   "gpu",
+   "workloads",
+   "parallelism",
+   "llm",
+   "scheduling",
+   "serving",
+   "kernels"
+  ],
+  "en": "ML systems & hardware",
+  "zh": "机器学习系统·硬件"
+ },
+ {
+  "keys": [
+   "flow matching",
+   "velocity",
+   "transport",
+   "generative",
+   "flows",
+   "field",
+   "ot",
+   "flow-matching"
+  ],
+  "en": "Flow matching & transport",
+  "zh": "Flow Matching·最优传输"
+ },
+ {
+  "keys": [
+   "evaluation",
+   "ai",
+   "review",
+   "papers",
+   "research",
+   "peer",
+   "ml",
+   "scientific"
+  ],
+  "en": "AI for research & evaluation",
+  "zh": "AI 科研与评审"
+ },
+ {
+  "keys": [
+   "medical image",
+   "anatomical",
+   "segmentation",
+   "pathology",
+   "tissue",
+   "ct",
+   "clinical",
+   "mri"
+  ],
+  "en": "Medical imaging",
+  "zh": "医学影像"
+ },
+ {
+  "keys": [
+   "speech",
+   "audio",
+   "acoustic",
+   "music",
+   "voice",
+   "asr",
+   "speaker",
+   "sound"
+  ],
+  "en": "Speech & audio",
+  "zh": "语音与音频"
+ },
+ {
+  "keys": [
+   "causal",
+   "treatment",
+   "observational",
+   "discovery",
+   "confounding",
+   "interventional",
+   "effects",
+   "variables"
+  ],
+  "en": "Causal inference",
+  "zh": "因果推断"
+ },
+ {
+  "keys": [
+   "attention",
+   "long-context",
+   "softmax",
+   "transformers",
+   "heads",
+   "sparse",
+   "tokens",
+   "sink"
+  ],
+  "en": "Attention & long context",
+  "zh": "注意力·长上下文"
+ },
+ {
+  "keys": [
+   "clinical",
+   "medical",
+   "patient",
+   "ehr",
+   "health",
+   "longitudinal",
+   "ecg",
+   "mimic-iv"
+  ],
+  "en": "Clinical & health data",
+  "zh": "临床与健康数据"
+ },
+ {
+  "keys": [
+   "federated",
+   "clients",
+   "fl",
+   "heterogeneity",
+   "aggregation",
+   "communication",
+   "server",
+   "heterogeneous"
+  ],
+  "en": "Federated learning",
+  "zh": "联邦学习"
+ }
+]

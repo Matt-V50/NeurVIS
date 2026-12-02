@@ -26,8 +26,8 @@ h1 b{color:var(--acc)}
 .seg button+button,.tog button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:hover:not([aria-pressed=true]),.tog button:hover{background:var(--hover)}
-select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 8px;max-width:190px}
-input[type=search]{width:210px}
+select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 8px;max-width:150px}
+input[type=search]{width:180px;max-width:none}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,li:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 410px;min-height:0}
 #stage{position:relative;min-height:360px;overflow:hidden;touch-action:none}

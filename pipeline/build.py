@@ -64,22 +64,26 @@ def keywords(texts, labels, K, top=8):
     return out
 
 
-def match_names(kws, names_path):
-    """Reuse hand-written bilingual names when a cluster's keywords still match."""
+def match_names(kws, names_path, by_index=False):
+    """Hand-written bilingual names: by topic id when centroids were reused,
+    otherwise by keyword overlap."""
     entries = json.load(open(names_path)) if os.path.exists(names_path) else []
-    used, res = set(), []
-    for kw in kws:
-        s = set(kw)
-        best, bj = None, 0.0
-        for j, e in enumerate(entries):
-            if j in used:
-                continue
-            ej = len(s & set(e["keys"])) / len(s | set(e["keys"]))
-            if ej > bj:
-                best, bj = j, ej
-        if best is not None and bj >= 0.25:
-            used.add(best)
-            res.append((entries[best]["en"], entries[best]["zh"], False))
+    if by_index and len(entries) == len(kws):
+        return [(e["en"], e["zh"], False) for e in entries]
+    pairs = sorted(((len(set(kw) & set(e["keys"])) / len(set(kw) | set(e["keys"])), i, j)
+                    for i, kw in enumerate(kws) for j, e in enumerate(entries)), reverse=True)
+    got, used = {}, set()
+    for score, i, j in pairs:  # best-scoring pairs first, one-to-one
+        if score < 0.25:
+            break
+        if i not in got and j not in used:
+            got[i] = j
+            used.add(j)
+    res = []
+    for i, kw in enumerate(kws):
+        if i in got:
+            e = entries[got[i]]
+            res.append((e["en"], e["zh"], False))
         else:
             auto = " · ".join(kw[:3])
             res.append((auto, auto, True))
@@ -93,6 +97,8 @@ def main():
     ap.add_argument("--names", default="pipeline/cluster_names.json")
     ap.add_argument("--out", default="web/data")
     ap.add_argument("--k", type=int, default=40)
+    ap.add_argument("--centroids", default="data/centroids.npy")
+    ap.add_argument("--fresh", action="store_true", help="ignore saved centroids and re-cluster")
     ap.add_argument("--year", type=int, default=2026)
     ap.add_argument("--model", default=os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5"))
     a = ap.parse_args()
@@ -103,14 +109,25 @@ def main():
     assert Z.shape[0] == n, "embeddings out of date: rerun embed.py"
     texts = [p["title"] + ". " + p["title"] + ". " + p.get("abstract", "") for p in papers]
 
-    # clusters, largest first
-    km = KMeans(a.k, n_init=10, random_state=0).fit(Z)
-    order = np.argsort(-np.bincount(km.labels_, minlength=a.k))
-    remap = np.empty(a.k, int)
-    remap[order] = np.arange(a.k)
-    lab = remap[km.labels_]
+    # Topics. Seeding k-means with the previous build's centroids keeps topic ids
+    # (and their hand-written names) stable when papers are added or edited.
+    prev = np.load(a.centroids) if os.path.exists(a.centroids) else None
+    if prev is not None and prev.shape == (a.k, Z.shape[1]) and not a.fresh:
+        km = KMeans(a.k, init=prev, n_init=1, random_state=0).fit(Z)
+        lab, C = km.labels_, km.cluster_centers_
+        by_index = True
+        print("k-means seeded from", a.centroids)
+    else:
+        km = KMeans(a.k, n_init=10, random_state=0).fit(Z)
+        order = np.argsort(-np.bincount(km.labels_, minlength=a.k))
+        remap = np.empty(a.k, int)
+        remap[order] = np.arange(a.k)
+        lab, C = remap[km.labels_], km.cluster_centers_[order]
+        by_index = False
+        print("k-means from scratch")
+    np.save(a.centroids, C.astype(np.float32))
     kws = keywords(texts, lab, a.k)
-    names = match_names(kws, a.names)
+    names = match_names(kws, a.names, by_index)
 
     # layouts
     L = {}

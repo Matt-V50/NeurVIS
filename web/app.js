@@ -11,7 +11,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const T = {
   en: {
-    title: 'Paper Map', by: 'Author:', about: 'About me', mU: 'UMAP 2D', mSU: 'Sphere UMAP',
+    title: 'Paper Map', by: 'Author: ', about: 'About me', mU: 'UMAP 2D', mSU: 'Sphere UMAP',
     allS: 'All types', allV: 'All venues', allA: 'All areas', search: 'Search title, author, abstract',
     hint2: 'Drag to pan · scroll to zoom · click a dot', hint3: 'Drag to rotate · scroll to zoom · click a dot',
     reset: 'Reset view', theme: ['Dark', 'Light'], lang: '中文',

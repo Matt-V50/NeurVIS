@@ -8,7 +8,8 @@ Abstracts are filled from, in order:
   1. the cache in data/papers.json (kept while the title is unchanged)
   2. papercopilot/paperlists on GitHub (matched by OpenReview id)
   3. the OpenReview API          https://api2.openreview.net/notes?id={forum}
-  4. the neurips.cc event API    https://neurips.cc/api/miniconf/events/{id}?format=json
+  4. the neurips.cc poster page  https://neurips.cc/virtual/{year}/poster/{id}
+     and event API               https://neurips.cc/api/miniconf/events/{id}?format=json
   5. OpenAlex, then Semantic Scholar, matched by exact (normalised) title
 Sources 3-4 refuse many cloud IPs (e.g. GitHub Actions); running this script
 from a normal connection fills everything from the official sources.
@@ -17,7 +18,7 @@ budget; papers still missing an abstract are retried on the next run.
 
 usage: python pipeline/fetch.py [--year 2026] [--out data/papers.json] [--workers 8] [--budget 45]
 """
-import argparse, json, os, re, sys, threading, time
+import argparse, html, json, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.parse import urlparse
 
@@ -30,8 +31,8 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) NeurIPSVisualizator/1.0 (+h
 _fail, _dead, _lock = {}, set(), threading.Lock()
 
 
-def get(url, tries=3, timeout=30):
-    host = urlparse(url).netloc
+def get(url, tries=3, timeout=30, key=None):
+    host = key or urlparse(url).netloc
     if host in _dead:
         return None
     for k in range(tries):
@@ -169,6 +170,18 @@ def main():
         except Exception:
             return None
 
+    def page(p):
+        if time.time() > t_end:
+            return None
+        r = get(f"https://neurips.cc/virtual/{a.year}/poster/{p['id']}", key="neurips.cc/virtual")
+        if r is None:
+            return None
+        m = re.search(r'class="abstract-text-inner">(.*?)</div>', r.text, re.S)
+        if not m:
+            return None
+        txt = re.sub(r"<[^>]+>", " ", m.group(1))
+        return re.sub(r"\s+", " ", html.unescape(txt)).strip()
+
     norm = lambda t: re.sub(r"[^a-z0-9]+", "", (t or "").lower())
     same = lambda a, b: norm(a) == norm(b) or SequenceMatcher(None, norm(a), norm(b)).ratio() >= 0.95
 
@@ -202,7 +215,7 @@ def main():
         except Exception:
             return None
 
-    for name, fn in (("OpenReview", openreview), ("neurips.cc", miniconf), ("OpenAlex", openalex), ("Semantic Scholar", s2)):
+    for name, fn in (("OpenReview", openreview), ("neurips.cc page", page), ("neurips.cc API", miniconf), ("OpenAlex", openalex), ("Semantic Scholar", s2)):
         if not todo:
             break
         done, t0 = 0, time.time()

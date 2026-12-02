@@ -33,6 +33,7 @@ jobs:
         run: |
           for u in "https://neurips.cc/static/virtual/data/neurips-2026-orals-posters.json" \
                    "https://neurips.cc/api/miniconf/events/139716?format=json" \
+                   "https://neurips.cc/virtual/2026/poster/139716" \
                    "https://api2.openreview.net/notes?id=8o41Tc7xo4"; do
             echo "$(curl -s -o /dev/null -m 60 -A 'Mozilla/5.0 NeurIPSVisualizator' -w '%{http_code} %{size_download}B %{time_total}s' "$u") $u"
           done

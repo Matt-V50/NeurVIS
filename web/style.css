@@ -19,6 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,"Noto S
 header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(1.6vw,14px);border-bottom:1px solid var(--line)}
 h1{font-size:20px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
 h1 b{color:var(--acc)}
+.sub a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}.sub a:hover{border-color:var(--acc)}
 .sub{color:var(--mute);font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
 .ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
 .seg,.tog{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}

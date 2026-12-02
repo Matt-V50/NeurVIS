@@ -11,7 +11,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const T = {
   en: {
-    title: 'Paper Map', mU: 'UMAP 2D', mSU: 'Sphere UMAP',
+    title: 'Paper Map', by: 'by', mU: 'UMAP 2D', mSU: 'Sphere UMAP',
     allS: 'All types', allV: 'All venues', allA: 'All areas', search: 'Search title, author, abstract',
     hint2: 'Drag to pan · scroll to zoom · click a dot', hint3: 'Drag to rotate · scroll to zoom · click a dot',
     reset: 'Reset view', theme: ['Dark', 'Light'], lang: '中文',
@@ -26,7 +26,7 @@ const T = {
     st: ['Poster', 'Spotlight', 'Oral'], fail: 'Could not load data: ',
   },
   zh: {
-    title: '论文地图', mU: 'UMAP 2D', mSU: '球面 UMAP',
+    title: '论文地图', by: '作者', mU: 'UMAP 2D', mSU: '球面 UMAP',
     allS: '全部类型', allV: '全部会场', allA: '全部领域', search: '搜标题 / 作者 / 摘要',
     hint2: '拖动平移 · 滚轮缩放 · 点击圆点', hint3: '拖动旋转 · 滚轮缩放 · 点击圆点',
     reset: '重置视图', theme: ['暗色', '亮色'], lang: 'EN',
@@ -306,7 +306,7 @@ function renderSide() {
     const order = CL.map((_, k) => k).sort((a, b) => CNT[b] - CNT[a]);
     side.innerHTML = `<h2>${l.topics}</h2><p class="hint">${l.topicsHint}</p>
       <ul class="clist">${order.filter(k => CNT[k]).map(k => `<li tabindex="0" data-c="${k}">${dot(k)}<span>${esc(CL[k][lang])}<small>${esc(CL[k].kw.slice(0, 5).join(' · '))}</small></span><span class="n">${CNT[k]}</span></li>`).join('') || `<li>${l.none}</li>`}</ul>
-      <p class="foot">${esc(l.built(META.built, META.model))} · <a href="https://github.com/Matt-V50/NeurIPSVisualizator" target="_blank" rel="noopener">GitHub</a></p>`;
+      <p class="foot">${esc(l.built(META.built, META.model))} · <a href="https://matt-v50.github.io/" target="_blank" rel="noopener">Matt Li</a> · <a href="https://github.com/Matt-V50/NeurIPSVisualizator" target="_blank" rel="noopener">GitHub</a></p>`;
   }
 }
 function select(i, keepScroll) {

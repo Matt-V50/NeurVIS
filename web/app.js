@@ -11,12 +11,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const T = {
   en: {
-    title: 'Paper Map', mU: 'UMAP 2D', mX: 'PCA 2D', mSU: 'Sphere UMAP', mSP: 'Sphere PCA',
+    title: 'Paper Map', mU: 'UMAP 2D', mSU: 'Sphere UMAP',
     allS: 'All types', allV: 'All venues', allA: 'All areas', search: 'Search title, author, abstract',
     hint2: 'Drag to pan · scroll to zoom · click a dot', hint3: 'Drag to rotate · scroll to zoom · click a dot',
     reset: 'Reset view', theme: ['Dark', 'Light'], lang: '中文',
     sub: (v, n, k) => `${v.toLocaleString()} of ${n.toLocaleString()} papers · ${k} topics`,
-    evr: (p, d) => ` · first ${d} PCs explain ${p}% of variance`,
     topics: 'Topics', topicsHint: 'Click a topic to isolate it, again to clear. Click any dot to read the paper.',
     backTopics: '← All topics', backSearch: '← Search results', backTopic: t => `← ${t}`,
     results: (q, n) => `“${q}” · ${n} papers`, resHint: 'Matches are outlined on the map.',
@@ -27,12 +26,11 @@ const T = {
     st: ['Poster', 'Spotlight', 'Oral'], fail: 'Could not load data: ',
   },
   zh: {
-    title: '论文地图', mU: 'UMAP 2D', mX: 'PCA 2D', mSU: '球面 UMAP', mSP: '球面 PCA',
+    title: '论文地图', mU: 'UMAP 2D', mSU: '球面 UMAP',
     allS: '全部类型', allV: '全部会场', allA: '全部领域', search: '搜标题 / 作者 / 摘要',
     hint2: '拖动平移 · 滚轮缩放 · 点击圆点', hint3: '拖动旋转 · 滚轮缩放 · 点击圆点',
     reset: '重置视图', theme: ['暗色', '亮色'], lang: 'EN',
     sub: (v, n, k) => `显示 ${v.toLocaleString()} / ${n.toLocaleString()} 篇 · ${k} 个主题`,
-    evr: (p, d) => ` · 前 ${d} 个主成分解释 ${p}% 方差`,
     topics: '主题', topicsHint: '点主题只看这一簇（再点取消），点任一圆点读摘要。',
     backTopics: '← 全部主题', backSearch: '← 搜索结果', backTopic: t => `← ${t}`,
     results: (q, n) => `“${q}” · ${n} 篇`, resHint: '匹配的论文在地图上描边显示。',
@@ -100,13 +98,13 @@ async function getJSON(url, onBytes) {
 // ---------- view state ----------
 const cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage');
 let W = 0, H = 0, dpr = 1;
-const V2 = { u: { s: 1, cx: 0, cy: 0 }, x: { s: 1, cx: 0, cy: 0 } };
-const V3 = { su: { R: rot0(), z: 1 }, sp: { R: rot0(), z: 1 } };
+const V2 = { u: { s: 1, cx: 0, cy: 0 } };
+const V3 = { su: { R: rot0(), z: 1 } };
 function rot0() { return mul(rx(-0.35), ry(0.6)); }
 function rx(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }
 function ry(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }
 function mul(A, B) { const C = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j]; return C; }
-const is3 = (m = st.m) => m === 'su' || m === 'sp';
+const is3 = (m = st.m) => m === 'su';
 const base2 = () => Math.min(W, H) / 2.55;
 const rad3 = () => Math.min(W, H) * 0.41;
 
@@ -361,10 +359,7 @@ side.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matche
 // ---------- header / i18n ----------
 function header() {
   const l = L(), vn = visN();
-  let ev = '';
-  if (st.m === 'x') ev = l.evr(((META.evr[0] + META.evr[1]) * 100).toFixed(1), 2);
-  if (st.m === 'sp') ev = l.evr((META.evr.reduce((a, b) => a + b, 0) * 100).toFixed(1), 3);
-  $('#sub').textContent = l.sub(vn, N, CL.length) + ev;
+  $('#sub').textContent = l.sub(vn, N, CL.length);
 }
 function i18n() {
   const l = L();
@@ -507,7 +502,7 @@ i18n();
     CL = META.clusters;
     PTS = await getJSON('data/points.json', b => { $('#load').textContent = L().loading(mb(b), '≈1.5'); });
     N = PTS.n;
-    for (const [k, arr] of Object.entries(PTS.L)) { const a = new Float32Array(arr.length); for (let i = 0; i < arr.length; i++) a[i] = arr[i] / 1e4; XY[k] = a; }
+    for (const [k, arr] of Object.entries(PTS.L)) { if (!(k in V2 || k in V3)) continue; const a = new Float32Array(arr.length); for (let i = 0; i < arr.length; i++) a[i] = arr[i] / 1e4; XY[k] = a; }
     SX = new Float32Array(N); SY = new Float32Array(N); SZ = new Float32Array(N); FX = new Float32Array(N); FY = new Float32Array(N);
     VIS = new Uint8Array(N);
     MEM = CL.map(() => []); PTS.c.forEach((k, i) => MEM[k].push(i));

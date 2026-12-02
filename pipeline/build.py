@@ -7,16 +7,13 @@ Outputs (web/data/)
 
 Layouts
   u   2D UMAP (cosine)
-  x   2D PCA
   su  spherical UMAP (output_metric="haversine", mapped to the unit sphere)
-  sp  first 3 principal components, normalised onto the unit sphere
 
 usage: python pipeline/build.py [--k 40]
 """
 import argparse, datetime, json, os, re
 import numpy as np
 from sklearn.cluster import KMeans
-from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 import umap
 
@@ -116,12 +113,7 @@ def main():
     names = match_names(kws, a.names)
 
     # layouts
-    pca = PCA(3, random_state=0).fit(Z)
-    P3 = pca.transform(Z)
-    L = {
-        "x": scale2(P3[:, :2]),
-        "sp": P3 / np.linalg.norm(P3, axis=1, keepdims=True),
-    }
+    L = {}
     L["u"] = scale2(umap.UMAP(n_components=2, n_neighbors=20, min_dist=0.08, metric="cosine",
                               random_state=0).fit_transform(Z))
     S = umap.UMAP(n_components=2, n_neighbors=20, min_dist=0.08, metric="cosine",
@@ -144,9 +136,9 @@ def main():
     for k in range(a.k):
         m = lab == k
         anchors = {}
-        for key in ("u", "x"):
+        for key in ("u",):
             anchors[key] = np.round(np.median(L[key][m], 0), 4).tolist()
-        for key in ("su", "sp"):
+        for key in ("su",):
             v = L[key][m].mean(0)
             anchors[key] = np.round(v / (np.linalg.norm(v) + 1e-9), 4).tolist()
         en, zh, auto = names[k]
@@ -194,7 +186,6 @@ def main():
     meta = {
         "year": a.year, "n": n, "built": datetime.date.today().isoformat(), "model": a.model,
         "source": f"https://neurips.cc/static/virtual/data/neurips-{a.year}-orals-posters.json",
-        "evr": np.round(pca.explained_variance_ratio_, 4).tolist(),
         "clusters": clusters, "areas": areas, "sites": SITES,
     }
     os.makedirs(a.out, exist_ok=True)
